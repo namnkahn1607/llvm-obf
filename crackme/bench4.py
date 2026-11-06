@@ -1,3 +1,5 @@
+#!usr/bin/env python3
+
 import time
 from typing import Callable, List, Tuple
 from z3 import BitVec, BitVecRef, Not, Solver, sat, unsat
