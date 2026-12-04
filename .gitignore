@@ -3,7 +3,9 @@
 *.elf
 *.out
 
-.vscode/
+.agent/
+.venv/
 build/
 
+AGENTS.md
 compile_commands.json
