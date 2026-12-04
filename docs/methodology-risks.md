@@ -1,0 +1,53 @@
+# Methodology Risks & Empirical Safeguards
+
+This document records three engineering and methodology risks identified before implementing the full obfuscation pass and `angr` evaluation harness. Rather than relying on assumptions about compiler or solver behavior, every mitigation specifies an **empirical check** to confirm behavior on the actual toolchain.
+
+> Note: Definition of the "human-solvability proxy" is intentionally deferred and will be established separately prior to building the challenge corpus (Row 09).
+
+---
+
+## Risk 1: Compilation Pipeline & Baseline Confounding + End-to-End Survival Verification
+
+### Problem
+1. **Confounded baselines**: Comparing a `none` baseline compiled with one optimization/IR pipeline (e.g., `-O0` `alloca`-heavy IR with `optnone`) against obfuscated binaries compiled with another (e.g., `-O1`/`-O2` promoted SSA IR) confounds binary size, runtime overhead, and `angr` `step_duration`. Observed differences could stem from `mem2reg` or register allocation rather than MBA/opaque constants.
+2. **Incomplete survival checks**: Survival through LLVM IR `opt-18` does not guarantee survival through backend instruction selection (`llc-18` `SelectionDAG` / `DAGCombiner`), which performs independent peephole simplifications.
+
+### Mitigation & Empirical Checks
+- **Uniform pipeline across all 4 configurations** (`none`, `MBA`, `opaque-constant`, `combined`): Compile every configuration through the **exact same pipeline and optimization level**, toggling only the custom pass flags.
+- **Two-stage survival verification for every rewrite family**: Whenever a new transformation family is added (linear MBA, polynomial MBA, opaque constants, constant-operand MBA such as `x + C`), verify empirically that it survives:
+  1. **IR optimization**: `opt-18` diff before and after `default<O2>` (on IR without `optnone`).
+  2. **Machine-code lowering**: `llc-18 -O2 -filetype=obj` followed by `objdump -d -M intel`.
+- **Pipeline ordering fallback**: If post-pass `default<O2>` folds away opaque constants or constant-operand MBA expressions, evaluate two alternatives experimentally before committing:
+  - Running `default<O2>` *before* the custom `mba` pass (so the baseline is already `-O2`-optimized SSA IR and the pass runs last before `llc`), or
+  - Using the 3-stage pipeline (`clang -O1 -Xclang -disable-llvm-passes` → `opt` → `llc`) without post-pass `-O2` across all 4 configurations.
+
+### Current Empirical Status
+- Verified on a hand-authored linear MBA `(a ^ b) + 2 * (a & b)` in [06-optnone-fold-away.md](06-optnone-fold-away.md): survives `default<O2>` and lowers via `llc-18 -O2` to `xor`/`and`/`lea eax, [rax+rsi*2]`, while positive control `(a + ~b) + 1` folds to `sub`.
+- **Not yet tested**: Pass-generated rewrites, polynomial MBA, opaque constants, and constant-operand MBA (`x + C`).
+
+---
+
+## Risk 2: Missing Semantic-Equivalence Oracle for the Obfuscation Pass
+
+### Problem
+Disassembly (`objdump -d`) only confirms that an obfuscated expression *survived* lowering; it does not verify that the rewritten code is *semantically equivalent* to the original function. A bit-width mismatch, signed/unsigned overflow discrepancy, or wrong coefficient in a polynomial MBA or opaque constant can turn a valid challenge `unsat` or alter its solution—producing false timeouts or invalid measurements in `angr`.
+
+### Mitigation & Empirical Checks
+1. **Formal rule verification (`QF_BV`)**: Prove every MBA identity and opaque-constant generator equivalent to its original operation in Z3 bit-vector logic (`QF_BV`) across both 32-bit and 64-bit widths before integrating it into `src/mba_pass.cpp`.
+2. **Differential execution testing**: Run an automated test suite comparing `none` vs. `MBA` / `opaque-constant` / `combined` binaries on:
+   - Boundary inputs (`0`, `1`, `-1` / `UINT32_MAX`, `INT32_MAX`, `INT32_MIN`, and 64-bit equivalents), and
+   - Seeded random inputs.
+   Require 100% output equality across all configurations before running any `angr` benchmark.
+
+---
+
+## Risk 3: Measurement Hygiene in the `angr` Harness
+
+### Problem
+1. **Cross-run state bleed**: Evaluating multiple `(challenge, config)` pairs inside a single Python process allows `claripy` solver caches, VEX lift caches, and allocator state to carry over between runs, distorting both memory and timing measurements.
+2. **Timing jitter and bundled cost**: Single-run `time.perf_counter()` measurements around `simgr.step()` are sensitive to OS scheduling and Z3 search heuristics. Additionally, `step_duration` bundles VEX IR lifting, `claripy` AST construction/simplification, and Z3 constraint solving into one number.
+
+### Mitigation & Empirical Checks
+- **Process isolation**: Execute each `(challenge, config)` run in a fresh Python subprocess with a fixed wall-clock timeout and explicitly logged solver/timeout parameters.
+- **Pilot variance check & repeated trials**: Measure variance across repeated runs on a pilot challenge before fixing the final trial count for the full corpus run.
+- **Honest metric scoping**: Report `step_duration` as end-to-end symbolic step latency (VEX lift + `claripy` + Z3), without claiming it isolates raw Z3 solver time unless per-query instrumentation (Stretch scope) is added and validated.
