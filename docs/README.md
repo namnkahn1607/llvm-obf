@@ -1,6 +1,6 @@
 # Experiment Lab Notebook (`docs/`)
 
-This directory tracks reproducible lab reports for each technical work item and Checkpoint gate in the **Core** schedule ([`.agent/schedule.md`](../.agent/schedule.md)). Non-technical meta-tasks (`Viết report`, `Buffer sửa/polish`) are intentionally omitted here and captured directly in the final coursework report.
+This directory tracks reproducible lab reports for each technical work item and Checkpoint gate in the **Core** schedule. Non-technical meta-tasks are intentionally omitted here and captured directly in the final coursework report.
 
 - Cross-cutting methodology risks and empirical verification checks: [methodology-risks.md](methodology-risks.md)
 

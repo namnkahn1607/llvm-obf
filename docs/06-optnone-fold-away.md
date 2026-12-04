@@ -16,7 +16,7 @@
   - `objdump`: `GNU objdump (GNU Binutils for Ubuntu) 2.42`
 
 ## Clues
-- From [`.agent/topic.md`](../.agent/topic.md) and [`.agent/schedule.md`](../.agent/schedule.md), before implementing the full ~150–200 LOC pass, an early experiment must resolve the Branch A vs. Branch B pipeline decision:
+- An early experiment must resolve the Branch A vs. Branch B pipeline decision:
   1. **Branch A vs. Branch B (`optnone`-skip)**: Does `opt-18 -load-pass-plugin=... -passes="mba"` skip functions marked `optnone` (emitted by `clang-18 -O0`), or does `static bool isRequired() { return true; }` force execution?
   2. **Fold-away risk**: When optimization (`default<O2>`) or backend lowering (`llc-18 -O2`) runs on non-`optnone` IR, does LLVM simplify an MBA expression back into the original single instruction?
 - [`src/mba_pass.cpp`](../src/mba_pass.cpp) currently implements a read-only skeleton `MbaPass` inheriting `PassInfoMixin<MbaPass>` with `static bool isRequired() { return true; }` that counts integer `Add` instructions (`Changed = false`).
