@@ -20,7 +20,7 @@ define dso_local i32 @check(i32 noundef %0, i32 noundef %1) #0 {
   %12 = xor i32 %10, %11
   %13 = load i32, ptr %3, align 4
   %14 = load i32, ptr %4, align 4
-  %15 = xor i32 %13, %14
+  %15 = and i32 %13, %14
   %16 = mul i32 2, %15
   %17 = add i32 %12, %16
   store i32 %17, ptr %6, align 4
