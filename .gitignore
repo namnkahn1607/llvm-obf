@@ -6,6 +6,7 @@
 .agent/
 .venv/
 build/
+microlab-1/
 
 AGENTS.md
 compile_commands.json
