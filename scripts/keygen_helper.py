@@ -55,7 +55,7 @@ def run_diff_test(build_dir: Path, stem: str, secret: bytes) -> None:
         if not exe.exists():
             raise FileNotFoundError(f"Missing binary: {exe}")
         for label, payload, expected_rc in probes:
-            res = subprocess.run([str(exe)], input=payload, capture_output=True)
+            res = subprocess.run([str(exe)], check=False, input=payload, capture_output=True)
             if res.returncode != expected_rc:
                 raise AssertionError(
                     f"[{stem}.{mode}] probe={label}: expected rc={expected_rc}, got {res.returncode}"
