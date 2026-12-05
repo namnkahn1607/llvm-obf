@@ -8,11 +8,11 @@ This directory tracks reproducible lab reports for each technical work item and 
 
 | ID | Schedule Item | Report | Status |
 | --- | --- | --- | --- |
-| 01 | Setup toolchain (prebuilt LLVM 18, CMake skeleton out-of-tree pass) | `01-toolchain-setup.md` | Pending report |
-| 02 | Z3 bit-vector: 5 crackmes | `02-z3-bitvector.md` | Pending report |
-| 03 | `angr` basics on 3–4 crackmes, path explosion | `03-angr-basics.md` | Pending report |
-| 04 | **Checkpoint 1** | `04-checkpoint-1.md` | Pending report |
-| 05 | MBA literature review (Zhou et al. / MBA-Blast) | `05-mba-literature.md` | Pending report |
+| 01 | Setup toolchain (prebuilt LLVM 18, CMake skeleton out-of-tree pass) | — | Done |
+| 02 | Z3 bit-vector: 5 crackmes | — | Done |
+| 03 | `angr` basics on 3–4 crackmes, path explosion | — | Done |
+| 04 | **Checkpoint 1** | — | Done |
+| 05 | MBA literature review (Zhou et al. / MBA-Blast) | — | Done |
 | 06 | Early experiment: `optnone`-skip & fold-away | [06-optnone-fold-away.md](06-optnone-fold-away.md) | Done |
 | 07 | MBA + opaque-constant pass (~150–200 LOC) & correctness testing | [07-mba-opaque-pass.md](07-mba-opaque-pass.md) | Done |
 | 08 | Build/verify pipeline (`.ll` diff + `objdump`) | [08-build-verify-pipeline.md](08-build-verify-pipeline.md) | Done |
