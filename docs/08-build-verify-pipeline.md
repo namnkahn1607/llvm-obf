@@ -5,6 +5,7 @@
 - **Status**: Done
 - **Produced / Referenced Artifacts**:
   - Reusable pipeline & verification script: [`scripts/build_pipeline.sh`](../scripts/build_pipeline.sh) (replaces stale `pass.sh`)
+  - Exact LLVM IR metrics parser: [`scripts/ir_metrics.py`](../scripts/ir_metrics.py)
   - Constant-operand & ARX loop smoke test: [`tests/test_pipeline_arx.c`](../tests/test_pipeline_arx.c)
   - Regression test suite: [`tests/test_correctness.c`](../tests/test_correctness.c)
   - Pass plugin source: [`src/mba_pass.cpp`](../src/mba_pass.cpp)
@@ -55,6 +56,17 @@
 3. **Runtime equivalence confirmed on both suites.**
    - `test_pipeline_arx.c` produced identical stdout (`arx32=0xaf28cd7720583d4c`, `arx64=0x88720228567d9ebc`) across all 5 modes (`[PASS - Correctness]`).
    - `test_correctness.c` regression run via `build_pipeline.sh` likewise passed CFG invariance (`bbs=10`, `br_switch=5`), 5/5 distinct `add32`/`add64` disassemblies, and `--run-check`.
+
+4. **Post-Review Patch: Exact CFG Edge Classification & Per-Function IR Metrics.**
+   - Replaced coarse `awk` `br`/`switch` line counting in [`scripts/build_pipeline.sh`](../scripts/build_pipeline.sh) with [`scripts/ir_metrics.py`](../scripts/ir_metrics.py), classifying terminators into exact outgoing edges (`br label` = 1, `br i1` = 2, `switch` = 1 + cases, `invoke` = 2, `ret`/`unreachable` = 0), counting non-terminator `ir_insns` and `i32`/`i64` `add` counts both module-wide and per `--verify-fn` function, and writing `<stem>.metrics.csv`.
+   - Verified exact CFG invariance across all 5 modes on both suites:
+     - `test_pipeline_arx.c`: `module` (`bbs=16, edges=17`), `add_const32` (`1, 0`), `add_const64` (`1, 0`), `arx_mix32` (`4, 5`), `arx_mix64` (`5, 6`).
+     - `test_correctness.c`: `module` (`bbs=10, edges=8`), `add32` (`1, 0`), `add64` (`1, 0`).
+   - Non-terminator IR instruction bloat (`ir_insns` / `delta`) on `test_pipeline_arx.c`:
+     - `module`: `116 (+0)` → `206 (+90)` (`mba-linear`) / `461 (+345)` (`mba-opaque`) / `446 (+330)` (`mba-poly`) / `791 (+675)` (`mba-combined`).
+     - `arx_mix32`: `21 (+0)` → `36 (+15)` / `79 (+58)` / `76 (+55)` / `134 (+113)`.
+     - `arx_mix64`: `25 (+0)` → `46 (+21)` / `105 (+80)` / `102 (+77)` / `182 (+157)`.
+   - Validated `ir_metrics.py` against an explicit-entry + 3-case `switch` + `br i1` + `br label` IR snippet (`ir_insns=3, bbs=6, edges=8`).
 
 ## Caveats / Handoff
 - **IR-level CFG check vs. machine CFG**: `build_pipeline.sh` verifies basic-block and `br`/`switch` counts at the LLVM IR level (`*.ll`). It does not separately count x86-64 conditional jumps in `objdump` (though `MbaPass` inserts no `cmp`, `select`, or `br`).
