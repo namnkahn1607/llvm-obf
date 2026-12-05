@@ -20,8 +20,8 @@ This directory tracks reproducible lab reports for each technical work item and 
 | 10 | Configuration build script (5 modes, size/runtime overhead + Claim A IR metrics) | [10-config-overhead.md](10-config-overhead.md) | Done |
 | 11 | `angr` harness (state count, `step_duration`, subprocess peak RSS) | [11-angr-harness.md](11-angr-harness.md) | Done |
 | 12 | Corpus × configuration execution & raw data | [12-experiment-run.md](12-experiment-run.md) | Done |
-| 13 | **Checkpoint 2** | `13-checkpoint-2.md` | Pending |
-| 14 | Data analysis (tables & charts) | `14-data-analysis.md` | Pending |
+| 13 | **Checkpoint 2** | — (verified in [12-experiment-run.md](12-experiment-run.md)) | Done |
+| 14 | Data analysis (tables & charts) | [14-data-analysis.md](14-data-analysis.md) | Done |
 
 ## Report Template
 
