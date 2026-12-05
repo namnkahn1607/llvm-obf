@@ -12,6 +12,7 @@ Usage: build_pipeline.sh <src.c> <out_dir> [options]
 Options:
   --modes <csv>       Comma-separated modes (default: none,mba-linear,mba-opaque,mba-poly,mba-combined)
   --verify-fn <csv>   Disassemble and check per-function instruction counts & distinct SHA-256 hashes
+  --cflags <flags>    Extra compiler flags passed to clang-18 (e.g. "-DROUNDS=8")
   --run-check         Execute built binaries and diff stdout against 'none'
   --build-plugin      Rebuild build/MbaPass.so before running
   --plugin <path>     Path to MbaPass.so (default: <repo>/build/MbaPass.so)
@@ -29,6 +30,7 @@ shift 2
 
 MODES_CSV="none,mba-linear,mba-opaque,mba-poly,mba-combined"
 VERIFY_FNS_CSV=""
+CFLAGS_STR=""
 RUN_CHECK=0
 BUILD_PLUGIN=0
 PLUGIN="$REPO_ROOT/build/MbaPass.so"
@@ -41,6 +43,10 @@ while [[ $# -gt 0 ]]; do
         ;;
     --verify-fn)
         VERIFY_FNS_CSV="$2"
+        shift 2
+        ;;
+    --cflags)
+        CFLAGS_STR="$2"
         shift 2
         ;;
     --run-check)
@@ -97,7 +103,12 @@ query_ir_metrics() {
 RAW_LL="$OUT_DIR/${STEM}.raw.ll"
 OPT_LL="$OUT_DIR/${STEM}.opt.ll"
 
-clang-18 -S -emit-llvm -O1 -Xclang -disable-llvm-passes "$SRC" -o "$RAW_LL"
+EXTRA_CFLAGS=()
+if [[ -n "$CFLAGS_STR" ]]; then
+    read -r -a EXTRA_CFLAGS <<<"$CFLAGS_STR"
+fi
+
+clang-18 -S -emit-llvm -O1 -Xclang -disable-llvm-passes "${EXTRA_CFLAGS[@]}" "$SRC" -o "$RAW_LL"
 opt-18 -passes="default<O2>" -S "$RAW_LL" -o "$OPT_LL"
 
 declare -A BASE_INSNS BASE_BBS BASE_EDGES
