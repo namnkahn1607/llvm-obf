@@ -15,10 +15,10 @@ This directory tracks reproducible lab reports for each technical work item and 
 | 05 | MBA literature review (Zhou et al. / MBA-Blast) | — | Done |
 | 06 | Early experiment: `optnone`-skip & fold-away | [06-optnone-fold-away.md](06-optnone-fold-away.md) | Done |
 | 07 | MBA + opaque-constant pass (~150–200 LOC) & correctness testing | [07-mba-opaque-pass.md](07-mba-opaque-pass.md) | Done |
-| 08 | Build/verify pipeline (`.ll` diff + `objdump`) | [08-build-verify-pipeline.md](08-build-verify-pipeline.md) | Done |
-| 09 | Challenge corpus (5–8 challenges, 32/64-bit, cross-dependency) | `09-challenge-corpus.md` | Pending |
-| 10 | Configuration build script & size/runtime overhead | `10-config-overhead.md` | Pending |
-| 11 | `angr` harness (state count + `step_duration`) | `11-angr-harness.md` | Pending |
+| 08 | Build/verify pipeline (`.ll` diff, exact CFG/IR metrics, `objdump`) | [08-build-verify-pipeline.md](08-build-verify-pipeline.md) | Done |
+| 09 | Challenge corpus (7 challenges: A1–E1, 32/64-bit, calibration & differential tests) | `09-challenge-corpus.md` | In Progress |
+| 10 | Configuration build script (5 modes, size/runtime overhead + Claim A IR metrics) | `10-config-overhead.md` | Pending |
+| 11 | `angr` harness (state count, `step_duration`, subprocess peak RSS) | `11-angr-harness.md` | Pending |
 | 12 | Corpus × configuration execution & raw data | `12-experiment-run.md` | Pending |
 | 13 | **Checkpoint 2** | `13-checkpoint-2.md` | Pending |
 | 14 | Data analysis (tables & charts) | `14-data-analysis.md` | Pending |
