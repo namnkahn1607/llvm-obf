@@ -3,6 +3,7 @@
 *.elf
 *.out
 
+__pycache__/
 .agent/
 .venv/
 build/
