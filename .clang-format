@@ -1,17 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/clang-format-18.x.json
 Language: Cpp
 BasedOnStyle: LLVM
 ColumnLimit: 100
 
 AccessModifierOffset: -4
-AlignAfterOpenBracket: false
+AlignAfterOpenBracket: Align
 AlignConsecutiveAssignments:
-  Enabled: true
+    Enabled: true
 AlignConsecutiveDeclarations:
-  Enabled: true
+    Enabled: true
 AllowShortCaseLabelsOnASingleLine: true
 BreakConstructorInitializers: BeforeComma
 IndentWidth: 4
 InsertNewlineAtEOF: true
 PointerAlignment: Left
-SortIncludes: true
+SortIncludes: CaseSensitive
 TabWidth: 4
