@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+IR_METRICS_PY="$SCRIPT_DIR/ir_metrics.py"
 
 usage() {
     cat <<'EOF'
@@ -78,20 +79,19 @@ fi
 mkdir -p "$OUT_DIR"
 STEM="$(basename "${SRC%.*}")"
 
-count_cfg_metrics() {
-    awk '
-        /^define[[:space:]].*\{[[:space:]]*$/ { in_fn=1; bbs++; next }
-        in_fn && /^\}[[:space:]]*$/ { in_fn=0; next }
-        in_fn && /^[^[:space:];!{}][^:]*:/ { bbs++ }
-        in_fn && /^[[:space:]]+(br|switch)[[:space:]]/ { terms++ }
-        END { printf "%d %d\n", bbs + 0, terms + 0 }
-    ' "$1"
-}
-
 text_section_bytes() {
     local hex
     hex="$(objdump -h "$1" | awk '$2 == ".text" { print $3; exit }')"
     printf "%d" "0x${hex:-0}"
+}
+
+query_ir_metrics() {
+    local ll_file="$1"
+    if [[ -n "$VERIFY_FNS_CSV" ]]; then
+        python3 "$IR_METRICS_PY" "$ll_file" --fn "$VERIFY_FNS_CSV"
+    else
+        python3 "$IR_METRICS_PY" "$ll_file"
+    fi
 }
 
 RAW_LL="$OUT_DIR/${STEM}.raw.ll"
@@ -100,11 +100,25 @@ OPT_LL="$OUT_DIR/${STEM}.opt.ll"
 clang-18 -S -emit-llvm -O1 -Xclang -disable-llvm-passes "$SRC" -o "$RAW_LL"
 opt-18 -passes="default<O2>" -S "$RAW_LL" -o "$OPT_LL"
 
-read -r BASE_BBS BASE_TERMS <<<"$(count_cfg_metrics "$OPT_LL")"
-echo "[CFG] baseline ($STEM.opt.ll): bbs=$BASE_BBS br_switch=$BASE_TERMS"
+declare -A BASE_INSNS BASE_BBS BASE_EDGES
+declare -a SCOPES=("module")
+if [[ -n "$VERIFY_FNS_CSV" ]]; then
+    IFS=',' read -r -a VERIFY_FNS <<<"$VERIFY_FNS_CSV"
+    SCOPES+=("${VERIFY_FNS[@]}")
+else
+    declare -a VERIFY_FNS=()
+fi
+
+while IFS=$'\t' read -r scope insns bbs edges _adds; do
+    BASE_INSNS["$scope"]="$insns"
+    BASE_BBS["$scope"]="$bbs"
+    BASE_EDGES["$scope"]="$edges"
+done <<<"$(query_ir_metrics "$OPT_LL")"
+
+echo "[CFG] baseline ($STEM.opt.ll): module bbs=${BASE_BBS[module]} edges=${BASE_EDGES[module]} insns=${BASE_INSNS[module]}"
 
 IFS=',' read -r -a MODES <<<"$MODES_CSV"
-declare -A TEXT_BYTES
+declare -A TEXT_BYTES MODE_INSNS MODE_BBS MODE_EDGES MODE_ADDS ASM_INSNS ASM_SHA
 
 for mode in "${MODES[@]}"; do
     if [[ "$mode" == "none" ]]; then
@@ -118,12 +132,21 @@ for mode in "${MODES[@]}"; do
             echo "[ERROR] Empty IR diff for mode '$mode' ($DIFF_FILE)" >&2
             exit 1
         fi
-        read -r MODE_BBS MODE_TERMS <<<"$(count_cfg_metrics "$MODE_LL")"
-        if [[ "$MODE_BBS" -ne "$BASE_BBS" || "$MODE_TERMS" -ne "$BASE_TERMS" ]]; then
-            echo "[ERROR] CFG invariance violated in '$mode': bbs=$MODE_BBS (expected $BASE_BBS), br_switch=$MODE_TERMS (expected $BASE_TERMS)" >&2
+    fi
+
+    while IFS=$'\t' read -r scope insns bbs edges adds; do
+        MODE_INSNS["$scope:$mode"]="$insns"
+        MODE_BBS["$scope:$mode"]="$bbs"
+        MODE_EDGES["$scope:$mode"]="$edges"
+        MODE_ADDS["$scope:$mode"]="$adds"
+        if [[ "$bbs" -ne "${BASE_BBS[$scope]}" || "$edges" -ne "${BASE_EDGES[$scope]}" ]]; then
+            echo "[ERROR] CFG invariance violated in '$mode' ($scope): bbs=$bbs (expected ${BASE_BBS[$scope]}), edges=$edges (expected ${BASE_EDGES[$scope]})" >&2
             exit 1
         fi
-        echo "[CFG] $mode: bbs=$MODE_BBS br_switch=$MODE_TERMS (invariant)"
+    done <<<"$(query_ir_metrics "$MODE_LL")"
+
+    if [[ "$mode" != "none" ]]; then
+        echo "[CFG] $mode: module bbs=${MODE_BBS[module:$mode]} edges=${MODE_EDGES[module:$mode]} (invariant)"
     fi
 
     OBJ_FILE="$OUT_DIR/${STEM}.${mode}.o"
@@ -133,8 +156,7 @@ for mode in "${MODES[@]}"; do
     TEXT_BYTES["$mode"]="$(text_section_bytes "$OBJ_FILE")"
 done
 
-if [[ -n "$VERIFY_FNS_CSV" ]]; then
-    IFS=',' read -r -a VERIFY_FNS <<<"$VERIFY_FNS_CSV"
+if [[ "${#VERIFY_FNS[@]}" -gt 0 ]]; then
     echo "=== Disassembly Survival Check ==="
     printf "%-16s %-14s %6s %-14s %10s\n" "Function" "Mode" "Insns" "SHA256" ".text(B)"
     for fn in "${VERIFY_FNS[@]}"; do
@@ -148,6 +170,8 @@ if [[ -n "$VERIFY_FNS_CSV" ]]; then
                 exit 1
             fi
             full_hash="$(grep -E '^\s+[0-9a-f]+:' "$ASM_FILE" | sha256sum | awk '{print $1}')"
+            ASM_INSNS["$fn:$mode"]="$insns"
+            ASM_SHA["$fn:$mode"]="${full_hash:0:12}"
             FN_HASHES+=("$full_hash")
             printf "%-16s %-14s %6d %-14s %10d\n" "$fn" "$mode" "$insns" "${full_hash:0:12}" "${TEXT_BYTES[$mode]}"
         done
@@ -160,6 +184,33 @@ if [[ -n "$VERIFY_FNS_CSV" ]]; then
         unset FN_HASHES
     done
 fi
+
+METRICS_CSV="$OUT_DIR/${STEM}.metrics.csv"
+printf "scope,mode,ir_insns,ir_insns_delta,bb_count,cfg_edges,add32_64,asm_insns,text_bytes,asm_sha256\n" >"$METRICS_CSV"
+
+echo "=== IR Structural Metrics ==="
+printf "%-16s %-14s %8s %8s %5s %9s %8s\n" "Scope" "Mode" "IR_Insns" "Delta" "BBs" "CFG_Edges" "Add32/64"
+for scope in "${SCOPES[@]}"; do
+    for mode in "${MODES[@]}"; do
+        insns="${MODE_INSNS[$scope:$mode]}"
+        delta=$((insns - BASE_INSNS[$scope]))
+        bbs="${MODE_BBS[$scope:$mode]}"
+        edges="${MODE_EDGES[$scope:$mode]}"
+        adds="${MODE_ADDS[$scope:$mode]}"
+        printf "%-16s %-14s %8d %+8d %5d %9d %8d\n" "$scope" "$mode" "$insns" "$delta" "$bbs" "$edges" "$adds"
+
+        asm_insns=""
+        asm_sha=""
+        if [[ "$scope" != "module" ]]; then
+            asm_insns="${ASM_INSNS[$scope:$mode]}"
+            asm_sha="${ASM_SHA[$scope:$mode]}"
+        fi
+        printf "%s,%s,%d,%d,%d,%d,%d,%s,%d,%s\n" \
+            "$scope" "$mode" "$insns" "$delta" "$bbs" "$edges" "$adds" \
+            "$asm_insns" "${TEXT_BYTES[$mode]}" "$asm_sha" >>"$METRICS_CSV"
+    done
+done
+echo "[INFO] Wrote metrics CSV: $METRICS_CSV"
 
 if [[ "$RUN_CHECK" -eq 1 ]]; then
     if [[ ! -x "$OUT_DIR/${STEM}.none" ]]; then
