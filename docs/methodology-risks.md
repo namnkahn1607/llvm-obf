@@ -22,8 +22,8 @@ This document records three engineering and methodology risks identified before 
   - Using the 3-stage pipeline (`clang -O1 -Xclang -disable-llvm-passes` → `opt` → `llc`) without post-pass `-O2` across all 4 configurations.
 
 ### Current Empirical Status
-- Verified on a hand-authored linear MBA `(a ^ b) + 2 * (a & b)` in [06-optnone-fold-away.md](06-optnone-fold-away.md): survives `default<O2>` and lowers via `llc-18 -O2` to `xor`/`and`/`lea eax, [rax+rsi*2]`, while positive control `(a + ~b) + 1` folds to `sub`.
-- **Not yet tested**: Pass-generated rewrites, polynomial MBA, opaque constants, and constant-operand MBA (`x + C`).
+- Verified on all 4 pass modes (`mba-linear`, `mba-opaque`, `mba-poly`, `mba-combined`) plus `none` in [07-mba-opaque-pass.md](07-mba-opaque-pass.md) using the unified 4-step pipeline (`default<O2>` once before pass, then `llc-18 -O2 -relocation-model=pic`): all 5 modes produce 5 distinct `add32` and 5 distinct `add64` x86-64 machine-code sequences.
+- Note from [06-optnone-fold-away.md](06-optnone-fold-away.md) & [07-mba-opaque-pass.md](07-mba-opaque-pass.md): running `default<O2>` *after* `mba-opaque` would fold `(a | b) + (a & b)` and cancel `Z`; running `default<O2>` *before* the pass prevents IR fold-away while giving every configuration an identical `-O2` SSA baseline.
 
 ---
 
@@ -38,6 +38,7 @@ Disassembly (`objdump -d`) only confirms that an obfuscated expression *survived
    - Boundary inputs (`0`, `1`, `-1` / `UINT32_MAX`, `INT32_MAX`, `INT32_MIN`, and 64-bit equivalents), and
    - Seeded random inputs.
    Require 100% output equality across all configurations before running any `angr` benchmark.
+- **Current Empirical Status**: Implemented in [`tests/verify_mba_z3.py`](../tests/verify_mba_z3.py) (`unsat` across all 6 32/64-bit `QF_BV` checks) and [`tests/test_correctness.c`](../tests/test_correctness.c) (identical checksums across all 5 configurations in [07-mba-opaque-pass.md](07-mba-opaque-pass.md)).
 
 ---
 

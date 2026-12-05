@@ -14,7 +14,7 @@ This directory tracks reproducible lab reports for each technical work item and 
 | 04 | **Checkpoint 1** | `04-checkpoint-1.md` | Pending report |
 | 05 | MBA literature review (Zhou et al. / MBA-Blast) | `05-mba-literature.md` | Pending report |
 | 06 | Early experiment: `optnone`-skip & fold-away | [06-optnone-fold-away.md](06-optnone-fold-away.md) | Done |
-| 07 | MBA + opaque-constant pass (~150–200 LOC) & correctness testing | `07-mba-opaque-pass.md` | Pending |
+| 07 | MBA + opaque-constant pass (~150–200 LOC) & correctness testing | [07-mba-opaque-pass.md](07-mba-opaque-pass.md) | Done |
 | 08 | Build/verify pipeline (`.ll` diff + `objdump`) | `08-build-verify-pipeline.md` | Pending |
 | 09 | Challenge corpus (5–8 challenges, 32/64-bit, cross-dependency) | `09-challenge-corpus.md` | Pending |
 | 10 | Configuration build script & size/runtime overhead | `10-config-overhead.md` | Pending |
