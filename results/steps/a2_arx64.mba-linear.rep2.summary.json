@@ -1,0 +1,15 @@
+{
+  "status": "solved",
+  "pid": 145,
+  "load_s": 0.067752,
+  "loop_total_s": 0.109693,
+  "eval_dt_s": 0.027018,
+  "peak_rss_kb": 186264,
+  "sol_hex": "0123456789abcdef1122334455667788",
+  "steps_completed": 6,
+  "max_active": 2,
+  "final_active": 0,
+  "final_returned": 3,
+  "final_deadended": 0,
+  "final_errored": 0
+}

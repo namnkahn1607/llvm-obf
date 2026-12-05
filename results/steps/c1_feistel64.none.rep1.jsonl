@@ -1,0 +1,9 @@
+{"event": "loop_start", "pid": 86, "load_s": 0.073868, "timeout_s": 180.0}
+{"event": "step", "step_idx": 1, "step_duration_s": 0.004132, "elapsed_s": 0.004594, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 2, "step_duration_s": 0.002532, "elapsed_s": 0.007323, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 3, "step_duration_s": 0.001818, "elapsed_s": 0.009281, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 4, "step_duration_s": 0.002589, "elapsed_s": 0.012016, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x40116c"]}
+{"event": "step", "step_idx": 5, "step_duration_s": 0.134882, "elapsed_s": 0.147258, "active": 2, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401176", "0x40118d"]}
+{"event": "step", "step_idx": 6, "step_duration_s": 0.417701, "elapsed_s": 0.565279, "active": 2, "returned": 1, "deadended": 0, "errored": 0, "active_pcs": ["0x40117e", "0x40118d"]}
+{"event": "step", "step_idx": 7, "step_duration_s": 0.002511, "elapsed_s": 0.568011, "active": 0, "returned": 3, "deadended": 0, "errored": 0, "active_pcs": []}
+{"event": "done", "status": "solved", "loop_total_s": 0.568068, "eval_dt_s": 0.240069, "peak_rss_kb": 185508}

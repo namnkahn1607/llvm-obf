@@ -1,0 +1,15 @@
+{
+  "status": "solved",
+  "pid": 187,
+  "load_s": 0.061527,
+  "loop_total_s": 0.508119,
+  "eval_dt_s": 0.144794,
+  "peak_rss_kb": 186292,
+  "sol_hex": "deadbeefcafebabe",
+  "steps_completed": 7,
+  "max_active": 2,
+  "final_active": 0,
+  "final_returned": 3,
+  "final_deadended": 0,
+  "final_errored": 0
+}

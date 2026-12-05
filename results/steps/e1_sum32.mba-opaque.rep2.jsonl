@@ -1,0 +1,5 @@
+{"event": "loop_start", "pid": 220, "load_s": 0.058635, "timeout_s": 180.0}
+{"event": "step", "step_idx": 1, "step_duration_s": 0.004886, "elapsed_s": 0.005294, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 2, "step_duration_s": 0.005095, "elapsed_s": 0.010638, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 3, "step_duration_s": 0.004192, "elapsed_s": 0.01502, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x401150"]}
+{"event": "step", "step_idx": 4, "step_duration_s": 0.003525, "elapsed_s": 0.018693, "active": 1, "returned": 0, "deadended": 0, "errored": 0, "active_pcs": ["0x4011ed"]}
