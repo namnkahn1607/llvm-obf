@@ -20,8 +20,7 @@ int main(void) {
         d ^= ROTL32(a, 23);
     }
     printf("static const uint32_t K_AB = 0x%08" PRIX32 "U;\n"
-           "static const uint32_t K[3] = {0x%08" PRIX32 "U, 0x%08" PRIX32 "U, 0x%08" PRIX32
-           "U};\n",
+           "static const uint32_t K[3] = {0x%08" PRIX32 "U, 0x%08" PRIX32 "U, 0x%08" PRIX32 "U};\n",
            a + b, b, c, d);
     return 0;
 }

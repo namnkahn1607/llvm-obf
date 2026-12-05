@@ -16,10 +16,10 @@ int main(void) {
     for (int i = 0; i < ROUNDS; i++) {
         a += b;
         d ^= a;
-        d  = ROTL32(d, 7);
+        d = ROTL32(d, 7);
         c += d;
         b ^= c;
-        b  = ROTL32(b, 13);
+        b = ROTL32(b, 13);
     }
     printf("static const uint32_t SUM_K = 0x%08" PRIX32 "U;\n", a + b + c + d);
     return 0;
@@ -33,10 +33,10 @@ __attribute__((noinline)) int check(const uint8_t* buf) {
     for (int i = 0; i < ROUNDS; i++) {
         a += b;
         d ^= a;
-        d  = ROTL32(d, 7);
+        d = ROTL32(d, 7);
         c += d;
         b ^= c;
-        b  = ROTL32(b, 13);
+        b = ROTL32(b, 13);
     }
     RET_IF((a + b + c + d) == SUM_K);
 }

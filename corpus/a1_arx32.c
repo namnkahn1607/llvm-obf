@@ -16,10 +16,10 @@ int main(void) {
     for (int i = 0; i < ROUNDS; i++) {
         a += b;
         d ^= a;
-        d  = ROTL32(d, 7);
+        d = ROTL32(d, 7);
         c += d;
         b ^= c;
-        b  = ROTL32(b, 13);
+        b = ROTL32(b, 13);
         a ^= c;
         d += b;
     }
@@ -37,10 +37,10 @@ __attribute__((noinline)) int check(const uint8_t* buf) {
     for (int i = 0; i < ROUNDS; i++) {
         a += b;
         d ^= a;
-        d  = ROTL32(d, 7);
+        d = ROTL32(d, 7);
         c += d;
         b ^= c;
-        b  = ROTL32(b, 13);
+        b = ROTL32(b, 13);
         a ^= c;
         d += b;
     }
