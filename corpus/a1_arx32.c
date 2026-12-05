@@ -1,3 +1,6 @@
+#ifndef ROUNDS
+#define ROUNDS 3
+#endif
 #include "common.h"
 
 #ifdef KEYGEN
@@ -26,7 +29,7 @@ int main(void) {
     return 0;
 }
 #else
-static const uint32_t K[4] = {0x75D8680DU, 0x33A40F6CU, 0xACB6DC91U, 0xED6D4944U};
+static const uint32_t K[4] = {0x019772EBU, 0xD7D741B1U, 0xF2EDA2B9U, 0x681D26EFU};
 
 __attribute__((noinline)) int check(const uint8_t* buf) {
     uint32_t a = load32(buf + 0), b = load32(buf + 4);

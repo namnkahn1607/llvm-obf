@@ -1,3 +1,6 @@
+#ifndef ROUNDS
+#define ROUNDS 64
+#endif
 #include "common.h"
 
 #ifdef KEYGEN
@@ -21,9 +24,9 @@ int main(void) {
     return 0;
 }
 #else
-static const uint32_t ACC1  = 0x27856C99U;
-static const uint32_t ACC2  = 0x737E5168U;
-static const uint32_t FINAL = 0x26AF360DU;
+static const uint32_t ACC1  = 0x4D8757F1U;
+static const uint32_t ACC2  = 0xBBFAA6D0U;
+static const uint32_t FINAL = 0x32F5B110U;
 
 __attribute__((noinline)) int check(const uint8_t* buf) {
     uint32_t w0  = load32(buf + 0);

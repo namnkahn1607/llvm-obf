@@ -1,3 +1,6 @@
+#ifndef ROUNDS
+#define ROUNDS 4
+#endif
 #include "common.h"
 
 #ifdef KEYGEN

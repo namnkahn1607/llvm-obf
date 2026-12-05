@@ -1,3 +1,6 @@
+#ifndef ROUNDS
+#define ROUNDS 4
+#endif
 #include "common.h"
 
 static const uint32_t RK[4] = {0x9E3779B9U, 0x85EBCA6BU, 0xC2B2AE35U, 0x27D4EB2FU};
