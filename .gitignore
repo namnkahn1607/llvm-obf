@@ -11,3 +11,6 @@ report/
 
 AGENTS.md
 compile_commands.json
+chal.js
+case_study/bloatware/third_party/
+case_study/bloatware/out/
