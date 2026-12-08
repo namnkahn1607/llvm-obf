@@ -55,7 +55,7 @@ def group_connected_components(side_expr: str) -> list[dict]:
         if mod_match:
             inner = mod_match.group(1)
             modulus = int(mod_match.group(2))
-            vars_in_mod = sorted(set(int(v) for v in re.findall(r"\bx(\d+)\b", inner)))
+            vars_in_mod = sorted({int(v) for v in re.findall(r"\bx(\d+)\b", inner)})
             mod_components.append(
                 {
                     "expr": term,
@@ -67,7 +67,7 @@ def group_connected_components(side_expr: str) -> list[dict]:
         else:
             plain_terms.append(term)
 
-    term_vars = [set(int(v) for v in re.findall(r"\bx(\d+)\b", t)) for t in plain_terms]
+    term_vars = [{int(v) for v in re.findall(r"\bx(\d+)\b", t)} for t in plain_terms]
     parent = list(range(len(plain_terms)))
 
     def find(node: int) -> int:
